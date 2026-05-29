@@ -23,6 +23,7 @@ import com.ecdict.app.EcdictApplication
 import com.ecdict.app.data.audio.Accent
 import com.ecdict.app.data.audio.TtsError
 import com.ecdict.app.data.model.DictEntry
+import com.ecdict.app.data.model.ExampleSentence
 import com.ecdict.app.data.model.ExamTag
 import com.ecdict.app.data.repository.AccentRepository
 import com.ecdict.app.ui.component.CollinsStars
@@ -46,6 +47,7 @@ fun DetailScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     val collections by viewModel.collections.collectAsState()
+    val sentences by viewModel.sentences.collectAsState()
     var showCollectionPicker by remember { mutableStateOf(false) }
     var ttsReady by remember { mutableStateOf(ttsManager.isInitialized) }
     var ttsError by remember { mutableStateOf<TtsError?>(null) }
@@ -146,6 +148,7 @@ fun DetailScreen(
             is DetailUiState.Loading -> LoadingIndicator(modifier = Modifier.padding(padding))
             is DetailUiState.Success -> WordDetailContent(
                 entry = state.entry,
+                sentences = sentences,
                 onPlayAudio = onPlayAudio,
                 playingWord = playingWord,
                 ttsReady = ttsReady,
@@ -161,6 +164,7 @@ fun DetailScreen(
                     }
                     WordDetailContent(
                         entry = state.entry,
+                        sentences = sentences,
                         onPlayAudio = onPlayAudio,
                         playingWord = playingWord,
                         ttsReady = ttsReady
@@ -208,6 +212,7 @@ fun CollectionPickerDialog(
 @Composable
 private fun WordDetailContent(
     entry: DictEntry,
+    sentences: List<ExampleSentence>,
     onPlayAudio: (String) -> Unit,
     playingWord: String?,
     ttsReady: Boolean,
@@ -269,6 +274,36 @@ private fun WordDetailContent(
                 }
             }
         }
+        if (sentences.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(20.dp))
+            SectionTitle("例句")
+            sentences.forEach { sentence ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(
+                            sentence.english,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
+                        )
+                        if (sentence.chinese.isNotBlank()) {
+                            Text(
+                                sentence.chinese,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         if (entry.parsedExchanges.isNotEmpty()) {
             Spacer(modifier = Modifier.height(20.dp))
             SectionTitle("词形变化")

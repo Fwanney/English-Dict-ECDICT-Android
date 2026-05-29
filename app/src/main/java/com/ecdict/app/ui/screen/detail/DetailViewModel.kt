@@ -6,9 +6,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.ecdict.app.data.db.DictDatabaseHelper
 import com.ecdict.app.data.model.DictEntry
+import com.ecdict.app.data.model.ExampleSentence
 import com.ecdict.app.data.repository.BookmarkCollection
 import com.ecdict.app.data.repository.BookmarkRepository
 import com.ecdict.app.data.repository.DictRepository
+import com.ecdict.app.data.repository.ExampleRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +25,7 @@ class DetailViewModel(
     private val dbHelper = DictDatabaseHelper(application)
     private val dictRepository = DictRepository(dbHelper)
     private val bookmarkRepository = BookmarkRepository(application)
+    private val exampleRepository = ExampleRepository(application)
 
     val word: String = savedStateHandle.get<String>("word") ?: ""
 
@@ -32,6 +35,9 @@ class DetailViewModel(
     private val _collections = MutableStateFlow<List<BookmarkCollection>>(emptyList())
     val collections: StateFlow<List<BookmarkCollection>> = _collections.asStateFlow()
 
+    private val _sentences = MutableStateFlow<List<ExampleSentence>>(emptyList())
+    val sentences: StateFlow<List<ExampleSentence>> = _sentences.asStateFlow()
+
     init {
         loadWord(word)
         viewModelScope.launch {
@@ -39,6 +45,7 @@ class DetailViewModel(
                 _collections.value = cols
             }
         }
+        loadExampleSentences(word)
     }
 
     private fun loadWord(word: String) {
@@ -69,6 +76,13 @@ class DetailViewModel(
 
     fun isWordInCollection(collectionId: String): Boolean {
         return _collections.value.find { it.id == collectionId }?.words?.contains(word.lowercase().trim()) ?: false
+    }
+
+    private fun loadExampleSentences(word: String) {
+        viewModelScope.launch {
+            val sentences = exampleRepository.getSentences(word)
+            _sentences.value = sentences
+        }
     }
 }
 

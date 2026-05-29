@@ -65,6 +65,11 @@ data class WordExchange(
         }
 }
 
+data class ExampleSentence(
+    val english: String,
+    val chinese: String
+)
+
 data class PosEntry(
     val pos: String,
     val percentage: Int
