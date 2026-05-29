@@ -254,15 +254,20 @@ private fun WordDetailContent(
                 items(tags) { tag -> ExamTagBadge(tag = tag) }
             }
         }
-        if (entry.parsedDefinitions.isNotEmpty()) {
+        // Show translations (Chinese definitions); fallback to definitions if translations are empty
+        val hasDisplayDefinitions = entry.parsedTranslations.isNotEmpty() || entry.parsedDefinitions.isNotEmpty()
+        if (hasDisplayDefinitions) {
             Spacer(modifier = Modifier.height(20.dp))
-            SectionTitle("英文释义")
-            entry.parsedDefinitions.forEachIndexed { index, def -> Text("${index + 1}. $def", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp)) }
-        }
-        if (entry.parsedTranslations.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(20.dp))
-            SectionTitle("中文释义")
-            entry.parsedTranslations.forEachIndexed { index, trans -> Text("$index. $trans", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp)) }
+            SectionTitle("释义")
+            if (entry.parsedTranslations.isNotEmpty()) {
+                entry.parsedTranslations.forEach { trans ->
+                    Text(trans, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+                }
+            } else {
+                entry.parsedDefinitions.forEach { def ->
+                    Text(def, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+                }
+            }
         }
         if (entry.parsedExchanges.isNotEmpty()) {
             Spacer(modifier = Modifier.height(20.dp))

@@ -123,7 +123,7 @@ class TtsManager(private val context: Context) {
         }
 
         val safeWord = word.lowercase().trim()
-        val cacheFile = File(audioDir, "$safeWord.wav")
+        val cacheFile = File(audioDir, "${safeWord}_${accent.name}.wav")
 
         if (cacheFile.exists() && cacheFile.length() > 0) {
             Log.d(TAG, "Playing from cache: $safeWord")

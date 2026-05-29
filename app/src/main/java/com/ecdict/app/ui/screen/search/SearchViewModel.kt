@@ -49,7 +49,11 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
         }
         searchJob = viewModelScope.launch {
             delay(300)
-            val results = dictRepository.searchSuggestions(newQuery, limit = 20)
+            val results = if (dictRepository.containsChinese(newQuery)) {
+                dictRepository.searchByTranslation(newQuery, limit = 50)
+            } else {
+                dictRepository.searchSuggestions(newQuery, limit = 20)
+            }
             _suggestions.value = results
             _searchState.value = if (results.isEmpty()) SearchState.NoResults else SearchState.HasSuggestions
         }
@@ -60,6 +64,18 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             _searchState.value = SearchState.Loading
             historyRepository.addEntry(query)
+
+            // For Chinese input, if we have suggestions, navigate to the first one
+            if (dictRepository.containsChinese(query)) {
+                val results = dictRepository.searchByTranslation(query, limit = 1)
+                if (results.isNotEmpty()) {
+                    _searchState.value = SearchState.HasExactMatch(results.first())
+                    return@launch
+                }
+                _searchState.value = SearchState.NotFound
+                return@launch
+            }
+
             val entry = dictRepository.queryWord(query)
             if (entry != null) { _searchState.value = SearchState.HasExactMatch(entry); return@launch }
             val lemma = dictRepository.lookupLemma(query)

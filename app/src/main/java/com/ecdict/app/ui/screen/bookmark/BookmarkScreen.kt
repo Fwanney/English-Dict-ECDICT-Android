@@ -78,7 +78,7 @@ fun BookmarkScreen(
                     val showEntries = colWithEntries.entries.filterNotNull().take(3)
                     val hasMore = colWithEntries.entries.size > 3
 
-                    item {
+                    item(key = col.id) {
                         Card(
                             onClick = { onCollectionClick(col.id) },
                             modifier = Modifier.fillMaxWidth(),

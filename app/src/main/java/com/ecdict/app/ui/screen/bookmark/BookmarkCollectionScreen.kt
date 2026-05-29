@@ -100,7 +100,7 @@ fun BookmarkCollectionScreen(
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
                 }
-                items(validEntries) { entry ->
+                items(validEntries, key = { it.word }) { entry ->
                     Card(
                         onClick = { onWordClick(entry.word) },
                         modifier = Modifier.fillMaxWidth(),

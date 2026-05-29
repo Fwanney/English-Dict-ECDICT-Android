@@ -42,6 +42,36 @@ class DictRepository(private val dbHelper: SQLiteOpenHelper) {
         return results
     }
 
+    /**
+     * Search by Chinese text in the translation column.
+     * Used when the user types Chinese characters to find words by their Chinese meaning.
+     */
+    fun searchByTranslation(query: String, limit: Int = 50): List<DictEntry> {
+        if (query.isBlank()) return emptyList()
+        val db = dbHelper.readableDatabase
+        val cursor = db.rawQuery(
+            """SELECT * FROM stardict
+               WHERE translation LIKE ?
+               ORDER BY word COLLATE NOCASE
+               LIMIT ?""",
+            arrayOf("%$query%", limit.toString())
+        )
+        val results = mutableListOf<DictEntry>()
+        cursor.use {
+            while (it.moveToNext()) {
+                results.add(cursorToEntry(it))
+            }
+        }
+        return results
+    }
+
+    /**
+     * Determine if a string contains any Chinese characters.
+     */
+    fun containsChinese(text: String): Boolean {
+        return text.any { it in '一'..'鿿' || it in '㐀'..'䶿' }
+    }
+
     fun lookupLemma(inflected: String): String? {
         val db = dbHelper.readableDatabase
         val cursor = db.rawQuery(

@@ -73,7 +73,7 @@ fun SearchScreen(
                         }
                     } else {
                         item {
-                            EmptyState(message = "输入英文单词开始搜索")
+                            EmptyState(message = "输入中/英文单词开始搜索")
                         }
                     }
                 }
@@ -122,7 +122,7 @@ private fun SearchBar(query: String, onQueryChanged: (String) -> Unit, onSearch:
             value = query,
             onValueChange = onQueryChanged,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            placeholder = { Text("搜索英文单词...") },
+            placeholder = { Text("输入中/英文搜索单词...") },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = "搜索") },
             trailingIcon = {
                 if (query.isNotEmpty()) {

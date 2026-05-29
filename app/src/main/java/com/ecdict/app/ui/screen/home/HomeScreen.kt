@@ -117,19 +117,18 @@ fun DailyWordDetailCard(
                 }
             }
 
-            if (entry.parsedDefinitions.isNotEmpty()) {
+            if (entry.parsedTranslations.isNotEmpty() || entry.parsedDefinitions.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 HorizontalDivider()
                 Spacer(modifier = Modifier.height(8.dp))
-                entry.parsedDefinitions.forEach { def ->
-                    Text(def, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 2.dp))
-                }
-            }
-
-            if (entry.parsedTranslations.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                entry.parsedTranslations.forEach { trans ->
-                    Text(trans, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 2.dp))
+                if (entry.parsedTranslations.isNotEmpty()) {
+                    entry.parsedTranslations.forEach { trans ->
+                        Text(trans, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 2.dp))
+                    }
+                } else {
+                    entry.parsedDefinitions.forEach { def ->
+                        Text(def, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp))
+                    }
                 }
             }
         }
