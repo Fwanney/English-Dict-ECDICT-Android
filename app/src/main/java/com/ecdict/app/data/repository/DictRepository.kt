@@ -29,9 +29,23 @@ class DictRepository(private val dbHelper: SQLiteOpenHelper) {
         val cursor = db.rawQuery(
             """SELECT * FROM stardict
                WHERE sw >= ? AND sw < ?
-               ORDER BY sw, word COLLATE NOCASE
+               ORDER BY
+                 -- Priority 1: exact word match first
+                 CASE WHEN word = ? COLLATE NOCASE THEN 0 ELSE 1 END,
+                 -- Priority 2: frequency (lower bnc = more common, nulls last)
+                 CASE WHEN bnc IS NULL THEN 1 ELSE 0 END,
+                 bnc ASC,
+                 -- Priority 3: exam tags (gk > zk > others > none)
+                 CASE
+                   WHEN tag LIKE '%gk%' THEN 0
+                   WHEN tag LIKE '%zk%' THEN 1
+                   WHEN tag IS NOT NULL AND tag != '' THEN 2
+                   ELSE 3
+                 END,
+                 -- Priority 4: alphabetical tiebreaker
+                 word COLLATE NOCASE
                LIMIT ?""",
-            arrayOf(sw, sw + "￿", limit.toString())
+            arrayOf(sw, sw + "￿", prefix, limit.toString())
         )
         val results = mutableListOf<DictEntry>()
         cursor.use {
@@ -52,9 +66,25 @@ class DictRepository(private val dbHelper: SQLiteOpenHelper) {
         val cursor = db.rawQuery(
             """SELECT * FROM stardict
                WHERE translation LIKE ?
-               ORDER BY word COLLATE NOCASE
+               ORDER BY
+                 -- Priority 1: exam tags (gk > zk > others > none)
+                 CASE
+                   WHEN tag LIKE '%gk%' THEN 0
+                   WHEN tag LIKE '%zk%' THEN 1
+                   WHEN tag IS NOT NULL AND tag != '' THEN 2
+                   ELSE 3
+                 END,
+                 -- Priority 2: query at position 1 = absolute primary definition
+                 CASE WHEN INSTR(translation, ?) = 1 THEN 0 ELSE 1 END,
+                 -- Priority 3: query within first 20 chars = direct definition
+                 CASE WHEN INSTR(translation, ?) BETWEEN 2 AND 20 THEN 0 ELSE 1 END,
+                 -- Priority 4: frequency — common words are more likely the right answer
+                 CASE WHEN bnc IS NULL THEN 1 ELSE 0 END,
+                 bnc ASC,
+                 -- Priority 5: alphabetical tiebreaker
+                 word COLLATE NOCASE
                LIMIT ?""",
-            arrayOf("%$query%", limit.toString())
+            arrayOf("%$query%", query, query, limit.toString())
         )
         val results = mutableListOf<DictEntry>()
         cursor.use {
