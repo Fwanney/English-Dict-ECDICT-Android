@@ -1,17 +1,18 @@
 # English Dict (ECDICT Android)
 
 一个基于 [ECDICT](https://github.com/skywind3000/ECDICT) 词典数据库的 Android 英语词典应用。
+- [skywind3000](https://github.com/skywind3000) - ECDICT 作者
 
 ## 功能特点
 
-- 📚 包含 76万+ 词条的英汉词典
-- 🔍 支持模糊搜索和词干查询
-- ⭐ 柯林斯星级标注
-- 📊 BNC/当代语料库词频显示
-- 🎯 各类考试大纲词汇标注（中考/高考/四六级/雅思/托福/GRE）
-- 📖 单词收藏和历史记录
-- 🔊 TTS 语音发音
-- 🌙 深色模式支持
+-  包含 76万+ 词条的英汉词典
+-  支持模糊搜索和词干查询
+-  柯林斯星级标注
+-  BNC/当代语料库词频显示
+-  各类考试大纲词汇标注（中考/高考/四六级/雅思/托福/GRE）
+-  单词收藏和历史记录
+-  TTS 语音发音
+-  深色模式支持
 - 📱 Material Design 3 界面
 
 ## 截图
@@ -117,46 +118,10 @@ English-dict/
 ├── settings.gradle.kts
 └── README.md
 ```
-
-## 开发指南
-
-### 添加新功能
-
-1. 创建功能分支：`git checkout -b feature/your-feature`
-2. 提交更改：`git commit -m "Add your feature"`
-3. 推送分支：`git push origin feature/your-feature`
-4. 创建 Pull Request
-
-### 代码规范
-
-- 遵循 Kotlin 编码规范
-- 使用 Jetpack Compose 构建 UI
-- 遵循 MVVM 架构模式
-- 添加适当的注释和文档
-
-## 许可证
-
-- **应用代码**: [MIT License](LICENSE)
-- **词典数据**: [ECDICT](https://github.com/skywind3000/ECDICT) (MIT License)
-
 ## 致谢
 
 - [ECDICT](https://github.com/skywind3000/ECDICT) - 提供词典数据库
 - [skywind3000](https://github.com/skywind3000) - ECDICT 作者
-- [Jetpack Compose](https://developer.android.com/jetpack/compose) - Android UI 工具包
-- [Material Design 3](https://m3.material.io/) - 设计系统
-
-## 相关项目
-
-- [ECDICT](https://github.com/skywind3000/ECDICT) - 英汉词典数据库
-- [T.vim](https://github.com/sicong-li/T.vim) - Vim 翻译插件
-- [Trans.nvim](https://github.com/JuanZoran/Trans.nvim) - Neovim 翻译插件
-
-## 联系方式
-
-- 作者: [Your Name]
-- 邮箱: [your.email@example.com]
-- GitHub: [@YOUR_USERNAME]
 
 ## Star History
 
